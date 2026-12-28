@@ -1,0 +1,703 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f8c9e1">
+<title>Ashley's Little World 🎀</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;800&family=Press+Start+2P&display=swap');
+
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f9d8e9;color:#80536f;
+ font-family:Quicksand,sans-serif;text-align:center;
+}
+header{padding:18px 8px 8px}
+h1{
+ font-family:'Press Start 2P',monospace;
+ color:#d875a7;font-size:clamp(14px,3vw,22px);
+ line-height:1.8;text-shadow:2px 2px white;
+}
+header p{font-size:12px}
+.game-wrap{max-width:900px;margin:auto;padding:8px}
+.hud{
+ display:flex;justify-content:space-between;
+ gap:6px;flex-wrap:wrap;margin-bottom:9px;
+}
+.pill{
+ background:#fff7fb;border:2px solid #f2b8d5;
+ border-radius:13px;padding:9px;
+ font-size:11px;font-weight:800;
+}
+canvas{
+ width:100%;display:block;
+ border:5px solid white;border-radius:14px;
+ image-rendering:pixelated;
+ box-shadow:0 5px 18px #b77c9c55;
+ touch-action:none;
+}
+.mission{
+ background:#fff7fb;border:2px solid #f2b8d5;
+ border-radius:15px;padding:13px;margin-top:10px;
+ text-align:left;
+}
+.mission h3{margin:0 0 10px;color:#ce75a0;font-size:14px}
+.task{
+ display:flex;justify-content:space-between;
+ font-size:12px;margin:8px 0;gap:5px;
+}
+.done{color:#66a879;font-weight:800}
+.controls{
+ display:flex;justify-content:space-between;
+ align-items:center;max-width:500px;
+ margin:15px auto;gap:10px;
+}
+.pad{
+ display:grid;grid-template-columns:45px 45px 45px;
+ grid-template-rows:42px 42px 42px;gap:4px;
+}
+.pad button,.action{
+ background:#efa8cb;color:white;border:2px solid white;
+ border-radius:12px;font-size:19px;font-weight:bold;
+ box-shadow:0 3px #c77da5;
+ touch-action:none;
+}
+.pad button:active,.action:active{transform:translateY(3px);box-shadow:none}
+.up{grid-column:2}
+.left{grid-column:1;grid-row:2}
+.down{grid-column:2;grid-row:2}
+.right{grid-column:3;grid-row:2}
+.actions{display:flex;gap:8px}
+.action{width:72px;height:62px;font-size:11px}
+#sound{
+ background:white;color:#b76591;border:2px solid #efb6d2;
+ padding:10px 16px;border-radius:20px;font-weight:bold;
+}
+.help{font-size:11px;line-height:1.8}
+.overlay{
+ position:fixed;inset:0;background:#30243bd9;
+ z-index:20;display:flex;align-items:center;
+ justify-content:center;padding:18px;
+}
+.hidden{display:none!important}
+.panel{
+ background:#fff4fa;border:4px solid #f4b4d4;
+ border-radius:23px;padding:25px 19px;
+ width:100%;max-width:420px;
+ box-shadow:0 10px 40px #0004;
+ animation:pop .3s ease;
+}
+@keyframes pop{
+ from{transform:scale(.8);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+.panel h2{
+ font-family:'Press Start 2P';font-size:14px;
+ line-height:2;color:#cf75a0;
+}
+.panel p{font-size:14px;line-height:1.8;color:#805b76}
+.big{font-size:55px}
+.mainbtn{
+ background:#ed9fc5;color:white;border:0;
+ border-radius:25px;padding:13px 23px;
+ font-weight:900;margin-top:10px;
+ box-shadow:0 4px #c878a0;
+}
+#toast{
+ position:fixed;top:12%;left:50%;
+ transform:translateX(-50%);z-index:30;
+ background:#fff4fa;color:#a75183;
+ border:2px solid #edb0d0;border-radius:18px;
+ padding:13px 17px;font-weight:bold;font-size:12px;
+ width:max-content;max-width:90%;display:none;
+}
+footer{padding:20px;font-size:11px;color:#a66c8b}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>ASHLEY'S LITTLE WORLD 🎀</h1>
+<p>Un pequeño mundo creado especialmente para ti.</p>
+</header>
+
+<div class="game-wrap">
+
+<div class="hud">
+ <div class="pill">💗 <span id="hearts">0/5</span></div>
+ <div class="pill">🌸 <span id="flowers">0/3</span></div>
+ <div class="pill">⭐ Nivel <span id="level">1</span></div>
+</div>
+
+<canvas id="game" width="800" height="520"></canvas>
+
+<div class="mission">
+<h3>📜 MISIÓN DE ASHLEY</h3>
+<div class="task"><span>💗 Recoger corazones</span><span id="m1">0/5</span></div>
+<div class="task"><span>🌸 Encontrar flores</span><span id="m2">0/3</span></div>
+<div class="task"><span>🐱 Hablar con Hello Kitty</span><span id="m3">Pendiente</span></div>
+<div class="task"><span>🎁 Abrir el cofre</span><span id="m4">Bloqueado</span></div>
+</div>
+
+<div class="controls">
+ <div class="pad">
+  <button class="up" data-dir="up">▲</button>
+  <button class="left" data-dir="left">◀</button>
+  <button class="down" data-dir="down">▼</button>
+  <button class="right" data-dir="right">▶</button>
+ </div>
+ <div class="actions">
+  <button class="action" id="interact">💬<br>HABLAR</button>
+  <button class="action" id="jump">✨<br>SALTO</button>
+ </div>
+</div>
+
+<p class="help">
+Usa las flechas para caminar y HABLAR para interactuar.<br>
+También puedes utilizar WASD o las flechas del teclado.
+</p>
+
+<button id="sound">🔇 Activar sonidos</button>
+</div>
+
+<div id="toast"></div>
+
+<div class="overlay" id="startScreen">
+ <div class="panel">
+  <div class="big">🎀🐱</div>
+  <h2>¡BIENVENIDA, ASHLEY!</h2>
+  <p>
+  ¡Hola, pequeña aventurera!<br>
+  Hello Kitty te está esperando.
+  Explora este jardín mágico, recoge tesoros
+  y descubre una sorpresa preparada para ti.
+  </p>
+  <button class="mainbtn" id="start">¡COMENZAR! 💗</button>
+ </div>
+</div>
+
+<div class="overlay hidden" id="dialog">
+ <div class="panel">
+  <div class="big" id="dialogIcon">🐱</div>
+  <h2 id="dialogTitle">¡Hola!</h2>
+  <p id="dialogText"></p>
+  <button class="mainbtn" id="closeDialog">CONTINUAR 💗</button>
+ </div>
+</div>
+
+<div class="overlay hidden" id="ending">
+ <div class="panel">
+  <div class="big">🎀🐱💐</div>
+  <h2>¡LO LOGRASTE!</h2>
+  <p>
+  Has recorrido mi pequeño mundo,
+  encontrado todos sus tesoros y completado
+  cada misión.
+  </p>
+  <h2>¡PERO HAY ALGO MÁS!</h2>
+  <p>
+  Este mundo fue creado para alguien muy especial.
+  Y esa persona eres tú, Ashley.
+  </p>
+  <div class="big">💗🌷💗</div>
+  <p>
+  Mi niña, quiero recordarte que eres una persona
+  maravillosa. Me encanta encontrar nuevas formas
+  de hacerte sonreír y demostrarte cuánto te quiero.
+  Gracias por formar parte de mis días.
+  <br><br>
+  Si pudiera regalarte un mundo entero,
+  tendría flores de tus colores favoritos,
+  estrellas que llevaran tu nombre y millones
+  de pequeños detalles para hacerte feliz.
+  <br><br>
+  **Este pequeño universo es solamente tuyo.**
+  <br><br>
+  Con muchísimo cariño, para ti, Ashley. 🎀
+  </p>
+  <button class="mainbtn" id="celebrate">¡LLENAR TODO DE AMOR! 💕</button>
+ </div>
+</div>
+
+<div id="toast"></div>
+
+<footer>HECHO CON MUCHO CARIÑO · PARA ASHLEY 🎀</footer>
+
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+
+const W=800,H=520;
+let running=false;
+let sound=false;
+let audio=null;
+let frame=0;
+
+const player={x:100,y:120,size:24,speed:2.8};
+const kitty={x:650,y:145};
+
+const keys={up:false,down:false,left:false,right:false};
+
+let hearts=[
+ {x:220,y:100,got:false},
+ {x:380,y:190,got:false},
+ {x:540,y:100,got:false},
+ {x:190,y:390,got:false},
+ {x:570,y:390,got:false}
+];
+
+let flowers=[
+ {x:300,y:290,got:false},
+ {x:470,y:340,got:false},
+ {x:700,y:290,got:false}
+];
+
+const chest={x:700,y:435};
+const obstacles=[
+ {x:300,y:120,w:65,h:55},
+ {x:450,y:220,w:75,h:55},
+ {x:100,y:300,w:65,h:55},
+ {x:580,y:260,w:70,h:60},
+ {x:365,y:410,w:70,h:40}
+];
+
+let kittyTalk=false;
+let chestOpen=false;
+let endingShown=false;
+let collectedHearts=0;
+let collectedFlowers=0;
+let particles=[];
+
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
+}
+
+function text(t,x,y,size,color='#ffffff'){
+ ctx.font=`bold ${size}px Quicksand`;
+ ctx.fillStyle=color;
+ ctx.fillText(t,x,y);
+}
+
+function drawBackground(){
+ ctx.fillStyle='#a9dba7';
+ ctx.fillRect(0,0,W,H);
+
+ // Caminos
+ rounded(0,220,800,90,20,'#e9c7b0');
+ rounded(345,0,95,520,15,'#e9c7b0');
+
+ // Césped decorativo
+ for(let i=0;i<100;i++){
+  let x=(i*83)%W;
+  let y=(i*137)%H;
+  ctx.fillStyle=i%2?'#8dc98b':'#bce5a6';
+  ctx.fillRect(x,y,4,4);
+ }
+
+ // Estanque
+ ctx.fillStyle='#83c9e5';
+ ctx.fillRect(20,20,130,75);
+ ctx.fillStyle='#b5eafa';
+ ctx.fillRect(32,32,100,8);
+
+ // Casita
+ ctx.fillStyle='#fff0f7';
+ ctx.fillRect(40,400,100,75);
+ ctx.fillStyle='#db8db6';
+ ctx.fillRect(30,385,120,25);
+ ctx.fillStyle='#a76b8a';
+ ctx.fillRect(80,435,25,40);
+ text('🏡',65,385,35);
+
+ // Árboles
+ for(let i=0;i<7;i++){
+  let x=170+i*100;
+  ctx.fillStyle='#986e51';
+  ctx.fillRect(x+12,40,13,35);
+  ctx.fillStyle='#75b97a';
+  ctx.fillRect(x,15,40,35);
+  ctx.fillStyle='#a3d99c';
+  ctx.fillRect(x+8,22,10,9);
+ }
+
+ // Flores decorativas
+ for(let i=0;i<25;i++){
+  let x=(i*97+30)%W;
+  let y=(i*71+350)%H;
+  if(y>310 && y<385)continue;
+  text(i%2?'🌼':'🌷',x,y,15);
+ }
+}
+
+function drawPlayer(){
+ const x=player.x,y=player.y;
+ // Sombra
+ ctx.fillStyle='#6e986b';
+ ctx.fillRect(x-8,y+18,32,5);
+ // Pelo
+ ctx.fillStyle='#765044';
+ ctx.fillRect(x-5,y-17,26,9);
+ ctx.fillRect(x-7,y-9,30,8);
+ // Cara
+ ctx.fillStyle='#ffdfc7';
+ ctx.fillRect(x-3,y-8,22,19);
+ // Cabello lateral
+ ctx.fillStyle='#765044';
+ ctx.fillRect(x-6,y-5,5,17);
+ // Ojos
+ ctx.fillStyle='#493448';
+ ctx.fillRect(x+2,y-2,3,4);
+ ctx.fillRect(x+13,y-2,3,4);
+ // Vestido rosa
+ ctx.fillStyle='#ed8fbd';
+ ctx.fillRect(x-7,y+11,31,14);
+ ctx.fillRect(x-3,y+25,9,5);
+ ctx.fillRect(x+12,y+25,9,5);
+ // Lazo
+ ctx.fillStyle='#ff80b8';
+ ctx.fillRect(x+14,y-20,8,6);
+ ctx.fillRect(x+22,y-17,6,6);
+ ctx.fillRect(x+12,y-16,5,5);
+}
+
+function drawKitty(){
+ const x=kitty.x,y=kitty.y;
+ // Sombra
+ ctx.fillStyle='#789d75';
+ ctx.fillRect(x-15,y+27,42,6);
+ // Orejas
+ ctx.fillStyle='white';
+ ctx.fillRect(x-13,y-26,14,20);
+ ctx.fillRect(x+13,y-26,14,20);
+ // Cabeza
+ ctx.fillStyle='#fff';
+ ctx.fillRect(x-18,y-15,45,42);
+ ctx.fillRect(x-12,y-21,33,45);
+ // Ojos
+ ctx.fillStyle='#423744';
+ ctx.fillRect(x-9,y-1,4,6);
+ ctx.fillRect(x+13,y-1,4,6);
+ // Nariz
+ ctx.fillStyle='#f2a2bd';
+ ctx.fillRect(x+2,y+7,5,4);
+ // Bigotes
+ ctx.fillStyle='#a99ba6';
+ ctx.fillRect(x-20,y+8,9,2);
+ ctx.fillRect(x+26,y+8,9,2);
+ // Lazo
+ ctx.fillStyle='#ed75b2';
+ ctx.fillRect(x+13,y-27,12,9);
+ ctx.fillRect(x+23,y-24,9,9);
+ ctx.fillRect(x+7,y-24,9,9);
+ // Vestido
+ ctx.fillStyle='#f5a5ce';
+ ctx.fillRect(x-13,y+27,37,17);
+ ctx.fillRect(x-8,y+44,8,5);
+ ctx.fillRect(x+11,y+44,8,5);
+}
+
+function drawCollectibles(){
+ hearts.forEach(h=>{
+  if(!h.got){
+   text('💗',h.x,h.y,23);
+   if(frame%40<20)text('✨',h.x+15,h.y-13,10);
+  }
+ });
+ flowers.forEach(f=>{
+  if(!f.got)text('🌸',f.x,f.y,23);
+ });
+
+ if(chestOpen){
+  text('✨',chest.x,chest.y,30);
+ }else{
+  text('🎁',chest.x,chest.y,30);
+ }
+}
+
+function draw(){
+ if(!running)return;
+ frame++;
+ drawBackground();
+ drawCollectibles();
+ drawKitty();
+ drawPlayer();
+
+ // Indicador de compañera
+ text('HELLO KITTY',kitty.x-32,kitty.y-42,10,'#fff');
+
+ // Mensajes sobre personajes
+ if(Math.abs(player.x-kitty.x)<65 && Math.abs(player.y-kitty.y)<65){
+  text('💬 ¡HABLA CONMIGO!',kitty.x-58,kitty.y-57,11);
+ }
+ if(frame%60<30){
+  text('✨',player.x+20,player.y-29,12);
+ }
+
+ // Partículas
+ particles.forEach(p=>{
+  p.y-=1;
+  p.life--;
+  text(p.emoji,p.x,p.y,16);
+ });
+ particles=particles.filter(p=>p.life>0);
+
+ requestAnimationFrame(draw);
+}
+
+function blocked(x,y){
+ if(x<10||x>770||y<10||y>485)return true;
+ return obstacles.some(o=>
+  x+8>o.x&&x-8<o.x+o.w&&
+  y+12>o.y&&y-12<o.y+o.h
+ );
+}
+
+function move(){
+ if(!running)return;
+ let dx=0,dy=0;
+ if(keys.left)dx-=1;
+ if(keys.right)dx+=1;
+ if(keys.up)dy-=1;
+ if(keys.down)dy+=1;
+
+ if(dx&&dy){dx*=.707;dy*=.707}
+ let nx=player.x+dx*player.speed;
+ let ny=player.y+dy*player.speed;
+
+ if(!blocked(nx,player.y))player.x=nx;
+ if(!blocked(player.x,ny))player.y=ny;
+
+ collect();
+}
+
+function collect(){
+ hearts.forEach(h=>{
+  if(!h.got&&Math.hypot(player.x-h.x,player.y-h.y)<25){
+   h.got=true;
+   collectedHearts++;
+   updateHUD();
+   toast('¡Encontraste un corazoncito! 💗');
+   effect();
+   burst(h.x,h.y,'💗');
+  }
+ });
+ flowers.forEach(f=>{
+  if(!f.got&&Math.hypot(player.x-f.x,player.y-f.y)<25){
+   f.got=true;
+   collectedFlowers++;
+   updateHUD();
+   toast('¡Una flor mágica! 🌸');
+   effect();
+   burst(f.x,f.y,'🌸');
+  }
+ });
+}
+
+function updateHUD(){
+ document.getElementById('hearts').textContent=collectedHearts+'/5';
+ document.getElementById('flowers').textContent=collectedFlowers+'/3';
+ document.getElementById('m1').textContent=collectedHearts+'/5';
+ document.getElementById('m2').textContent=collectedFlowers+'/3';
+
+ if(collectedHearts===5&&collectedFlowers===3){
+  document.getElementById('level').textContent='2';
+ }
+ document.getElementById('m3').textContent=kittyTalk?'Completada ✓':'Pendiente';
+ document.getElementById('m4').textContent=
+  chestOpen?'Completada ✓':
+  (collectedHearts===5&&collectedFlowers===3&&kittyTalk?'¡Disponible!':'Bloqueado');
+}
+
+function burst(x,y,emoji){
+ for(let i=0;i<8;i++){
+  particles.push({x:x+Math.random()*25,y:y,emoji,life:30});
+ }
+}
+
+function showDialog(title,message,icon='🐱'){
+ document.getElementById('dialogTitle').textContent=title;
+ document.getElementById('dialogText').textContent=message;
+ document.getElementById('dialogIcon').textContent=icon;
+ document.getElementById('dialog').classList.remove('hidden');
+}
+
+function interact(){
+ if(!running)return;
+
+ let distance=Math.hypot(player.x-kitty.x,player.y-kitty.y);
+
+ if(distance<65){
+  if(!kittyTalk){
+   kittyTalk=true;
+   updateHUD();
+   showDialog('¡Hola, Ashley! 🎀',
+   '¡Qué alegría verte! Soy Hello Kitty. He escondido cinco corazones y tres flores por este jardín. ¿Me ayudas a encontrarlos? ¡Después tendremos una sorpresa!');
+  }else{
+   showDialog('¡Mi compañera! 💗',
+   collectedHearts===5&&collectedFlowers===3?
+   '¡Has encontrado todos los tesoros! ¡El cofre secreto ya está listo! Ve a buscarlo.':
+   '¡Sigue explorando! Busca por todo el jardín. ¡Estoy segura de que encontrarás los tesoros!');
+  }
+  effect();
+  return;
+ }
+
+ let d=Math.hypot(player.x-chest.x,player.y-chest.y);
+ if(d<65){
+  if(collectedHearts===5&&collectedFlowers===3&&kittyTalk){
+   if(!chestOpen){
+    chestOpen=true;
+    updateHUD();
+    burst(chest.x,chest.y,'✨');
+    showDialog('¡Tesoro desbloqueado! 🎁',
+    '¡Lo conseguiste, Ashley! Has completado todas las misiones. Encontraste el regalo más especial de este pequeño mundo. ¡Prepárate para tu sorpresa final.','🎀');
+    setTimeout(()=>{
+     document.getElementById('ending').classList.remove('hidden');
+     heartsEffect();
+    },1800);
+   }
+  }else{
+   showDialog('¡Un cofre misterioso! 🎁',
+   'Todavía está cerrado. Primero recoge los cinco corazones, las tres flores y habla con Hello Kitty.');
+  }
+  return;
+ }
+
+ toast('¡Explora un poquito más! 🌷');
+}
+
+function jump(){
+ if(!running)return;
+ burst(player.x,player.y,'✨');
+ effect();
+ toast('¡Qué salto tan bonito! ✨');
+}
+
+function toast(message){
+ const t=document.getElementById('toast');
+ t.textContent=message;
+ t.style.display='block';
+ clearTimeout(t.timer);
+ t.timer=setTimeout(()=>t.style.display='none',2200);
+}
+
+function heartsEffect(){
+ const emojis=['💗','💕','🎀','✨','🌸','💖'];
+ for(let i=0;i<40;i++){
+  setTimeout(()=>{
+   let e=document.createElement('div');
+   e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+   e.style.cssText=`
+   position:fixed;bottom:-25px;left:${Math.random()*100}%;
+   font-size:${18+Math.random()*20}px;
+   pointer-events:none;z-index:40;
+   animation:rise 4s linear forwards`;
+   document.body.appendChild(e);
+   setTimeout(()=>e.remove(),4100);
+  },i*100);
+ }
+}
+
+const style=document.createElement('style');
+style.textContent='@keyframes rise{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}';
+document.head.appendChild(style);
+
+// Sonidos opcionales
+function effect(){
+ if(!sound)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.frequency.value=660;
+  gain.gain.setValueAtTime(.08,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);
+  osc.start();
+  osc.stop(audio.currentTime+.2);
+ }catch(e){}
+}
+
+document.getElementById('sound').onclick=()=>{
+ sound=!sound;
+ document.getElementById('sound').textContent=
+ sound?'🔊 Sonidos activados':'🔇 Activar sonidos';
+ if(sound)effect();
+};
+
+document.querySelectorAll('[data-dir]').forEach(btn=>{
+ const dir=btn.dataset.dir;
+ const on=e=>{
+  e.preventDefault();
+  keys[dir]=true;
+ };
+ const off=e=>{
+  e.preventDefault();
+  keys[dir]=false;
+ };
+ btn.addEventListener('pointerdown',on);
+ btn.addEventListener('pointerup',off);
+ btn.addEventListener('pointerleave',off);
+ btn.addEventListener('pointercancel',off);
+});
+
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ const map={
+  arrowup:'up',w:'up',
+  arrowdown:'down',s:'down',
+  arrowleft:'left',a:'left',
+  arrowright:'right',d:'right'
+ };
+ if(map[k]){
+  keys[map[k]]=true;
+  e.preventDefault();
+ }
+ if(k===' '||k==='e')interact();
+ if(k==='shift')jump();
+});
+
+document.addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();
+ const map={
+  arrowup:'up',w:'up',
+  arrowdown:'down',s:'down',
+  arrowleft:'left',a:'left',
+  arrowright:'right',d:'right'
+ };
+ if(map[k])keys[map[k]]=false;
+});
+
+document.getElementById('interact').onclick=interact;
+document.getElementById('jump').onclick=jump;
+
+document.getElementById('start').onclick=()=>{
+ document.getElementById('startScreen').classList.add('hidden');
+ running=true;
+ draw();
+ showDialog('¡Comienza la aventura! 🌸',
+ 'Muévete por el jardín, recoge los tesoros y busca a tu nueva compañera. ¡Diviértete, Ashley!');
+};
+
+document.getElementById('closeDialog').onclick=()=>{
+ document.getElementById('dialog').classList.add('hidden');
+};
+
+document.getElementById('celebrate').onclick=()=>{
+ heartsEffect();
+ toast('¡Este mundo es para ti, Ashley! 💗');
+};
+
+updateHUD();
+</script>
+</body>
+</html>
